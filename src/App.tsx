@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import Crop from './components/Crop'
 import Mark from './components/Mark'
+import More from './components/More'
 import { LANGS, useI18n, type Key, type Lang } from './i18n'
 import { exportPdf, exportPng, exportSvg } from './lib/export'
 import { findFaces } from './lib/faces'
@@ -57,6 +58,7 @@ export default function App() {
   const [zoom, setZoom] = useState(false)
   const [made, setMade] = useState<{ from: object; painting: Painting } | null>(null)
   const [status, setStatus] = useState('')
+  const [saved, setSaved] = useState(false)
 
   // ---------- from the photo to the painting ----------
   const { width: W, height: H } = source?.canvas ?? { width: 1, height: 1 }
@@ -87,7 +89,7 @@ export default function App() {
   const svg = useMemo(() => painting && view !== 'photo' && toSvg(print.across === 1 ? single(painting, print, view) : poster(painting, print, view)), [painting, print, view])
 
   // ---------- changes ----------
-  const go = (s: Step) => { setStep(s); setMarking(false); scrollTo(0, 0) }
+  const go = (s: Step) => { setStep(s); setMarking(false); setSaved(false); scrollTo(0, 0) }
   const open = async (f?: File) => {
     if (!f) return
     try {
@@ -105,6 +107,7 @@ export default function App() {
       else for (const v of withDone ? (['lines', 'done'] as const) : (['lines'] as const)) await (type === 'png' ? exportPng : exportSvg)(print.across === 1 ? single(painting, print, v) : whole(painting, v), v === 'done' ? 'paintlets-finished' : 'paintlets')
       track(`export_${type}`, { ...print, colors: painting.colors.length / 3, zones: painting.zones.length })
       setStatus('')
+      setSaved(true)
     } catch {
       setStatus(t('exportErr'))
     }
@@ -185,8 +188,10 @@ export default function App() {
           )}
 
           {status && <p className="busy" role="status">{status}</p>}
+          {saved && <More here="paintlets" lang={lang} place="saved" />}
           {next && source && <button className="primary" onClick={() => go(next[0])}>{t('next')}: {t(next[1])} →</button>}
           <footer>
+            {!saved && <More here="paintlets" lang={lang} place="foot" />}
             <small><a href="https://ko-fi.com/marabunta" target="_blank" rel="noopener noreferrer"
               onClick={() => track('kofi_click', { project: 'paintlets', link_url: 'https://ko-fi.com/marabunta' })}>{t('kofiText')}</a> · <a href="https://marabunta-labs.vercel.app">Marabunta Labs</a> · <a href="/privacy.html">{t('privacyLink')}</a></small>
           </footer>
