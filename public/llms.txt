@@ -1,0 +1,10 @@
+# Paintlets
+
+> Turn a photo into a paint-by-numbers picture to print on A4, A3 or as a poster. Choose colours and detail, and get a PDF, PNG or SVG. Free and private.
+
+## Pages
+- [Paintlets: turn a photo into paint by numbers to print](https://paintlets.vercel.app/): Turn a photo into a paint-by-numbers picture to print on A4, A3 or as a poster. Choose colours and detail, and get a PDF, PNG or SVG. Free and private.
+- [Privacy policy](https://paintlets.vercel.app/privacy.html): how photos and data are handled.
+
+## About
+- [Marabunta Labs](https://marabunta-labs.vercel.app/): the lab that builds Paintlets and other free tools.
