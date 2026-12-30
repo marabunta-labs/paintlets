@@ -64,6 +64,7 @@ const en = {
   exportErr: 'The file could not be created. Try another format.',
   kofiText: 'Buy me a coffee',
   privacyLink: 'Privacy',
+  moreTab: 'More games',
 }
 export type Key = keyof typeof en
 type Dict = Record<Key, string>
@@ -132,6 +133,7 @@ const es: Dict = {
   exportErr: 'No se pudo crear el archivo. Prueba con otro formato.',
   kofiText: 'Invítame a un café',
   privacyLink: 'Privacidad',
+  moreTab: 'Más juegos',
 }
 
 const fr: Dict = {
@@ -198,6 +200,7 @@ const fr: Dict = {
   exportErr: 'Impossible de créer le fichier. Essayez un autre format.',
   kofiText: 'Offrez-moi un café',
   privacyLink: 'Confidentialité',
+  moreTab: 'Plus de jeux',
 }
 
 const de: Dict = {
@@ -264,6 +267,7 @@ const de: Dict = {
   exportErr: 'Die Datei konnte nicht erstellt werden. Versuch ein anderes Format.',
   kofiText: 'Spendier mir einen Kaffee',
   privacyLink: 'Datenschutz',
+  moreTab: 'Mehr Spiele',
 }
 
 const pt: Dict = {
@@ -330,6 +334,7 @@ const pt: Dict = {
   exportErr: 'Não foi possível criar o ficheiro. Tenta com outro formato.',
   kofiText: 'Paga-me um café',
   privacyLink: 'Privacidade',
+  moreTab: 'Mais jogos',
 }
 
 export const LANGS = { en: 'English', es: 'Español', fr: 'Français', de: 'Deutsch', pt: 'Português' } as const

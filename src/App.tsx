@@ -13,7 +13,7 @@ import { pages, PAPERS, poster, room, single, tiles, toSvg, whole, widthFor, typ
 import { track } from './lib/track'
 import type { Job } from './lib/worker'
 
-type Step = 'photo' | 'level' | 'print'
+type Step = 'photo' | 'level' | 'print' | 'more'
 const STEPS: [Step, Key][] = [['photo', 'stepPhoto'], ['level', 'stepLevel'], ['print', 'stepPrint']]
 type Level = 'easy' | 'medium' | 'hard' | 'expert'
 const LEVELS: Record<Level, { colors: number; detail: number }> = { easy: { colors: 10, detail: 3 }, medium: { colors: 18, detail: 5 }, hard: { colors: 24, detail: 7 }, expert: { colors: 36, detail: 9 } }
@@ -58,7 +58,6 @@ export default function App() {
   const [zoom, setZoom] = useState(false)
   const [made, setMade] = useState<{ from: object; painting: Painting } | null>(null)
   const [status, setStatus] = useState('')
-  const [saved, setSaved] = useState(false)
 
   // ---------- from the photo to the painting ----------
   const { width: W, height: H } = source?.canvas ?? { width: 1, height: 1 }
@@ -89,7 +88,7 @@ export default function App() {
   const svg = useMemo(() => painting && view !== 'photo' && toSvg(print.across === 1 ? single(painting, print, view) : poster(painting, print, view)), [painting, print, view])
 
   // ---------- changes ----------
-  const go = (s: Step) => { setStep(s); setMarking(false); setSaved(false); scrollTo(0, 0) }
+  const go = (s: Step) => { setStep(s); setMarking(false); scrollTo(0, 0) }
   const open = async (f?: File) => {
     if (!f) return
     try {
@@ -107,7 +106,6 @@ export default function App() {
       else for (const v of withDone ? (['lines', 'done'] as const) : (['lines'] as const)) await (type === 'png' ? exportPng : exportSvg)(print.across === 1 ? single(painting, print, v) : whole(painting, v), v === 'done' ? 'paintlets-finished' : 'paintlets')
       track(`export_${type}`, { ...print, colors: painting.colors.length / 3, zones: painting.zones.length })
       setStatus('')
-      setSaved(true)
     } catch {
       setStatus(t('exportErr'))
     }
@@ -124,14 +122,16 @@ export default function App() {
     <div className="app">
       <header>
         <strong className="logo"><img src="/logo.svg" alt="" width="30" height="30" />Paintlets</strong>
-        <nav>{STEPS.map(([s, key]) => <button key={s} className={step === s ? 'on' : ''} aria-current={step === s ? 'step' : undefined} disabled={!source} onClick={() => go(s)}>{t(key)}</button>)}</nav>
+        <nav>{STEPS.map(([s, key]) => <button key={s} className={step === s ? 'on' : ''} aria-current={step === s ? 'step' : undefined} disabled={!source && s !== 'photo'} onClick={() => go(s)}>{t(key)}</button>)}</nav>
         <span className="spacer" />
+        <button className={step === 'more' ? 'on' : ''} onClick={() => go('more')}>{t('moreTab')}</button>
         <select className="lang" aria-label={t('language')} value={lang} onChange={(e) => setLang(e.target.value as Lang)}>
           {(Object.keys(LANGS) as Lang[]).map((l) => <option key={l} value={l}>{LANGS[l]}</option>)}
         </select>
       </header>
 
-      <div className="body">
+      {step === 'more' && <main className="others"><More here="paintlets" lang={lang} place="home" /></main>}
+      <div className="body" hidden={step === 'more'}>
         <aside>
           {step === 'photo' && (
             <>
@@ -188,13 +188,7 @@ export default function App() {
           )}
 
           {status && <p className="busy" role="status">{status}</p>}
-          {saved && <More here="paintlets" lang={lang} place="saved" />}
           {next && source && <button className="primary" onClick={() => go(next[0])}>{t('next')}: {t(next[1])} →</button>}
-          <footer>
-            {!saved && <More here="paintlets" lang={lang} place="foot" />}
-            <small><a href="https://ko-fi.com/marabunta" target="_blank" rel="noopener noreferrer"
-              onClick={() => track('kofi_click', { project: 'paintlets', link_url: 'https://ko-fi.com/marabunta' })}>{t('kofiText')}</a> · <a href="https://marabunta-labs.vercel.app">Marabunta Labs</a> · <a href="/privacy.html">{t('privacyLink')}</a></small>
-          </footer>
         </aside>
 
         <main className="work" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); void open(e.dataTransfer.files[0]) }}>
@@ -217,6 +211,10 @@ export default function App() {
           )}
         </main>
       </div>
+      <footer>
+        <small><a href="https://ko-fi.com/marabunta" target="_blank" rel="noopener noreferrer"
+          onClick={() => track('kofi_click', { project: 'paintlets', link_url: 'https://ko-fi.com/marabunta' })}>{t('kofiText')}</a> · <a href="https://marabunta-labs.vercel.app">Marabunta Labs</a> · <a href="/privacy.html">{t('privacyLink')}</a></small>
+      </footer>
     </div>
   )
 }
